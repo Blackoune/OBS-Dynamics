@@ -398,6 +398,8 @@ class App(ctk.CTk):
             self.sidebar.show_update(version)
         if version or manual:  # au démarrage, pas de « à jour » non demandé
             self.settings.show_update(version)
+        if version and manual:  # « Rechercher » qui trouve : installeur lancé tout de suite
+            self._install_update()
 
     def _install_update(self) -> None:
         version = self._update_version
