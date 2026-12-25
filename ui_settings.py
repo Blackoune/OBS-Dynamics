@@ -59,11 +59,30 @@ class SettingsView(ctk.CTkFrame):
         self._field_labels["interval"] = self._field(card, 4, t("SETTINGS_LABEL_SCAN_INTERVAL"), self.interval_var)
         self._field_labels["threshold"] = self._field(card, 5, t("SETTINGS_LABEL_MATCH_THRESHOLD"), self.threshold_var)
 
+        # --- Version et mise à jour, sous les réglages OBS ---
+        ver_row = ctk.CTkFrame(card, fg_color="transparent")
+        ver_row.grid(row=6, column=0, columnspan=2, sticky="w", padx=20, pady=(8, 0))
+        ctk.CTkLabel(ver_row, text=f"Dynamics {update_check.current_version() or 'dev'}",
+                     font=font(12), text_color=COL_TEXT_MUTED).pack(side="left", padx=(0, 14))
+        self._check_btn = ctk.CTkButton(ver_row, text=t("SETTINGS_BTN_CHECK_UPDATE"), height=38, corner_radius=9,
+                                         fg_color="transparent", hover_color=COL_BG, border_width=1,
+                                         border_color=COL_BORDER, text_color=COL_TEXT, font=font(13),
+                                         command=self._check_update)
+        self._check_btn.pack(side="left", padx=(0, 8))
+        # Caché tant qu'aucune version plus récente n'est connue (show_update).
+        self._install_btn = ctk.CTkButton(ver_row, text=t("SETTINGS_BTN_INSTALL_UPDATE"), height=38,
+                                           fg_color=COL_ACCENT, hover_color=COL_ACCENT_HOVER,
+                                           text_color="#0F0C1B", corner_radius=9,
+                                           font=font(13, "bold"), command=on_install_update)
+        self._update_msg: tuple[str, str, dict] = ("", COL_TEXT_MUTED, {})
+        self._update_lbl = ctk.CTkLabel(card, text="", font=font(11))
+        self._update_lbl.grid(row=7, column=0, columnspan=2, sticky="w", padx=20, pady=(4, 0))
+
         self.msg_lbl = ctk.CTkLabel(card, text="", font=font(11))
-        self.msg_lbl.grid(row=6, column=0, columnspan=2, sticky="w", padx=20, pady=(4, 0))
+        self.msg_lbl.grid(row=8, column=0, columnspan=2, sticky="w", padx=20, pady=(4, 0))
 
         btn_row = ctk.CTkFrame(card, fg_color="transparent")
-        btn_row.grid(row=7, column=0, columnspan=2, sticky="ew", padx=20, pady=18)
+        btn_row.grid(row=9, column=0, columnspan=2, sticky="ew", padx=20, pady=18)
         self._save_btn = ctk.CTkButton(btn_row, text=t("SETTINGS_BTN_SAVE"), width=160, height=38,
                                         fg_color=COL_ACCENT, hover_color=COL_ACCENT_HOVER,
                                         text_color="#0F0C1B", corner_radius=9,
@@ -96,30 +115,6 @@ class SettingsView(ctk.CTkFrame):
             command=lambda name: self._on_lang_selected(self._more_langs[name]),
         )
         self._lang_menu.grid(row=1, column=1, sticky="w", pady=(0, 18))
-
-        # --- Version et mise à jour ---
-        ver_card = ctk.CTkFrame(self, fg_color=COL_CARD, corner_radius=14, border_width=1, border_color=COL_BORDER)
-        ver_card.grid(row=3, column=0, sticky="ew", padx=28, pady=(20, 0))
-        self._ver_section_lbl = ctk.CTkLabel(ver_card, text=t("SETTINGS_SECTION_VERSION"),
-                                              font=font(14, "bold"), text_color=COL_TEXT)
-        self._ver_section_lbl.pack(anchor="w", padx=20, pady=(18, 12))
-        ver_row = ctk.CTkFrame(ver_card, fg_color="transparent")
-        ver_row.pack(anchor="w", padx=20)
-        ctk.CTkLabel(ver_row, text=f"Dynamics {update_check.current_version() or 'dev'}",
-                     font=font(12), text_color=COL_TEXT_MUTED).pack(side="left", padx=(0, 14))
-        self._check_btn = ctk.CTkButton(ver_row, text=t("SETTINGS_BTN_CHECK_UPDATE"), height=38, corner_radius=9,
-                                         fg_color="transparent", hover_color=COL_BG, border_width=1,
-                                         border_color=COL_BORDER, text_color=COL_TEXT, font=font(13),
-                                         command=self._check_update)
-        self._check_btn.pack(side="left", padx=(0, 8))
-        # Caché tant qu'aucune version plus récente n'est connue (show_update).
-        self._install_btn = ctk.CTkButton(ver_row, text=t("SETTINGS_BTN_INSTALL_UPDATE"), height=38,
-                                           fg_color=COL_ACCENT, hover_color=COL_ACCENT_HOVER,
-                                           text_color="#0F0C1B", corner_radius=9,
-                                           font=font(13, "bold"), command=on_install_update)
-        self._update_msg: tuple[str, str, dict] = ("", COL_TEXT_MUTED, {})
-        self._update_lbl = ctk.CTkLabel(ver_card, text="", font=font(11))
-        self._update_lbl.pack(anchor="w", padx=20, pady=(6, 16))
 
         self._load_into_form()
 
@@ -218,7 +213,6 @@ class SettingsView(ctk.CTkFrame):
         self._field_labels["interval"].configure(text=t("SETTINGS_LABEL_SCAN_INTERVAL"))
         self._field_labels["threshold"].configure(text=t("SETTINGS_LABEL_MATCH_THRESHOLD"))
         self._save_btn.configure(text=t("SETTINGS_BTN_SAVE"))
-        self._ver_section_lbl.configure(text=t("SETTINGS_SECTION_VERSION"))
         self._check_btn.configure(text=t("SETTINGS_BTN_CHECK_UPDATE"))
         self._install_btn.configure(text=t("SETTINGS_BTN_INSTALL_UPDATE"))
         key, color, kwargs = self._update_msg

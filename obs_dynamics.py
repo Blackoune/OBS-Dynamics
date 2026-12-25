@@ -27,6 +27,10 @@ tout code existant peuvent continuer à faire `import obs_dynamics`.
 from __future__ import annotations
 
 import os
+# Avant tout import de numpy : OpenBLAS réserve sinon ~370 Mo de tampons (un par
+# cœur) pour de l'algèbre linéaire que l'application n'utilise pas.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
 import queue
 import subprocess
 import sys
@@ -228,9 +232,12 @@ class Sidebar(ctk.CTkFrame):
         if self._update_version:
             self.update_btn.configure(text=t("SIDEBAR_UPDATE_AVAILABLE", version=self._update_version))
 
-    def show_update(self, version: str) -> None:
-        """Bouton discret au-dessus de l'état : lance la mise à jour."""
+    def show_update(self, version: Optional[str]) -> None:
+        """Bouton discret au-dessus de l'état : lance la mise à jour. Caché si à jour."""
         self._update_version = version
+        if not version:
+            self.update_btn.pack_forget()
+            return
         self.update_btn.configure(text=t("SIDEBAR_UPDATE_AVAILABLE", version=version))
         self.update_btn.pack(fill="x", pady=(0, 12), before=self.status_dot)
 
@@ -394,8 +401,7 @@ class App(ctk.CTk):
 
     def _set_update(self, version: Optional[str], manual: bool) -> None:
         self._update_version = version
-        if version:
-            self.sidebar.show_update(version)
+        self.sidebar.show_update(version)
         if version or manual:  # au démarrage, pas de « à jour » non demandé
             self.settings.show_update(version)
         if version and manual:  # « Rechercher » qui trouve : installeur lancé tout de suite
