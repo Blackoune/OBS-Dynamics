@@ -12,5 +12,5 @@ pytest==9.1.1               # suite de tests (dossier tests/)
 # Windows seulement : pycairo n'a pas de roue macOS et voudrait compiler
 # cairo sur le runner Mac de la CI.
 simpleicons==7.21.0 ; sys_platform == "win32"        # traces de marques (CC0)
-svglib==2.2.0 ; sys_platform == "win32"              # SVG -> dessin reportlab
+svglib==2.6.0 ; sys_platform == "win32"              # SVG -> dessin reportlab
 rlPyCairo==0.4.0 ; sys_platform == "win32"           # rendu bitmap de ce dessin

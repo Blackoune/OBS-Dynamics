@@ -85,13 +85,19 @@ jobs:
         shell: pwsh
         run: |
           pip install pip-audit
+          # Exception datée : CVE-2026-137940 (Pillow <= 13.0.0) ne touche que les
+          # divisions d'ImageMath, que ni l'application ni ses dépendances
+          # n'utilisent. Aucune version corrigée au 2026-12-25. À retirer dès
+          # qu'elle sort ; passé la date, le contrôle échoue de nouveau.
+          $ignore = @()
+          if ((Get-Date) -lt [datetime]'2027-02-01') { $ignore = '--ignore-vuln', 'CVE-2026-137940' }
           for ($i = 1; $i -le 3; $i++) {
-            pip-audit -r requirements-dev.txt --timeout 60
+            pip-audit -r requirements-dev.txt --timeout 60 @ignore
             $dev = $LASTEXITCODE
             # Le fichier réellement livré : ses versions verrouillées (dont les
             # dépendances indirectes) peuvent différer de l'installation dev.
             # --disable-pip : lu tel quel grâce aux empreintes, sans résolution.
-            pip-audit -r requirements-release.txt --require-hashes --disable-pip --timeout 60
+            pip-audit -r requirements-release.txt --require-hashes --disable-pip --timeout 60 @ignore
             if ($dev -eq 0 -and $LASTEXITCODE -eq 0) { exit 0 }
             Write-Host "Essai $i en échec"
           }
